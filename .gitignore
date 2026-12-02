@@ -1,0 +1,28 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!example.tfvars
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Env and secrets
+.env
+*.pem
+*.key
+
+# Local runtime data
+backups/
+*.log
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
