@@ -32,7 +32,61 @@ services:
     networks:
       - opsforge-net
 
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: opsforge-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - app
+      - node-exporter
+    restart: unless-stopped
+    networks:
+      - opsforge-net
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: opsforge-node-exporter
+    command:
+      - --path.rootfs=/host
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    restart: unless-stopped
+    networks:
+      - opsforge-net
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: opsforge-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - opsforge-net
+
 networks:
   opsforge-net:
     name: opsforge-net
     driver: bridge
+
+volumes:
+  prometheus-data:
+  grafana-data:

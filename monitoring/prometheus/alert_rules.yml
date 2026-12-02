@@ -1,0 +1,42 @@
+groups:
+  - name: opsforge-alerts
+    rules:
+      - alert: AppDown
+        expr: up{job="opsforge-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "OpsForge app is down"
+          description: "Prometheus cannot scrape the app for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(opsforge_http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(opsforge_http_requests_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate"
+          description: "More than 5% of requests are failing with 5xx errors."
+
+      - alert: HighCpuUsage
+        expr: 100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage has been above 80% for 5 minutes."
+
+      - alert: LowDiskSpace
+        expr: |
+          node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}
+            / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} < 0.15
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Low disk space"
+          description: "Less than 15% disk space is available on the root filesystem."
