@@ -1,0 +1,15 @@
+[Unit]
+Description=OpsForge backup (configuration and Grafana data)
+Documentation=https://github.com/sonujha78/opsforge
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+User=@RUN_USER@
+WorkingDirectory=@PROJECT_DIR@
+Environment=KEEP=7
+ExecStart=@PROJECT_DIR@/scripts/backup.sh
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true

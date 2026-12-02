@@ -26,3 +26,4 @@ backups/
 .DS_Store
 .vscode/
 .idea/
+restore/
