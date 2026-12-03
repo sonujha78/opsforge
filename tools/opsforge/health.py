@@ -36,7 +36,9 @@ def check_endpoint(
 ) -> CheckResult:
     """Request a URL and report whether it answered with the expected status."""
     if urlparse(url).scheme not in ("http", "https"):
-        return CheckResult(name, url, False, None, 0.0, "unsupported URL scheme (use http or https)")
+        return CheckResult(
+            name, url, False, None, 0.0, "unsupported URL scheme (use http or https)"
+        )
 
     start = time.perf_counter()
     status: Optional[int] = None
