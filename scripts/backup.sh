@@ -33,7 +33,8 @@ case "${1:-}" in
   *) die "Unknown option: $1" ;;
 esac
 
-[[ "$KEEP" =~ ^[0-9]+$ ]] && ((KEEP >= 1)) || die "KEEP must be a positive integer"
+[[ "$KEEP" =~ ^[0-9]+$ ]] || die "KEEP must be a positive integer"
+((KEEP >= 1)) || die "KEEP must be at least 1"
 
 STAGING="$(mktemp -d)"
 trap 'rm -rf "$STAGING"' EXIT
